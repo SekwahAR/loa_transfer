@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moving your achievement progress</title>
+<style>
+body { background: #222; color: #fff; font-family: system-ui, "Segoe UI", Roboto, Arial; padding: 16px; line-height: 1.5; }
+a { color: #8ab4f8; }
+</style>
+</head>
+<body>
+<h1>Moving your achievement progress</h1>
+<p id="msg">This page needs JavaScript to read your saved progress.</p>
+<script>
+// Lives on sekwahar.github.io, where the tracker saved progress before the move to vairgrys.fyi. Browsers only let
+// a page of the same domain read it, so this one does, and hands the completed ids to the new site in the #hash
+// (never sent to a server). Only ever goes to the two addresses below. Nothing is deleted here.
+(function () {
+    var SITE = "https://vairgrys.fyi/";
+    var PAGES = { na: "achievements.html", kr: "kr_achievements.html" };
+    var ids = [];
+    try {
+        var saved = JSON.parse(localStorage.getItem("loa_completed_achievements") || "{}");
+        ids = Object.keys(saved).filter(function (id) { return saved[id] === true && /^\d+$/.test(id); });
+    } catch (e) {}
+    var to = new URLSearchParams(location.search).get("to") === "kr" ? "kr" : "na";
+    var url = SITE + PAGES[to] + "#old-progress=" + ids.join(".");
+    var msg = document.getElementById("msg");
+    msg.textContent = "Taking you to the new site with " + ids.length + " completed achievements. ";
+    var a = document.createElement("a");
+    a.href = url;
+    a.textContent = "Continue";
+    msg.appendChild(a);
+    location.replace(url);
+})();
+</script>
+</body>
+</html>
